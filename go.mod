@@ -1,6 +1,6 @@
 module github.com/mattrobenolt/ps-http-sim
 
-go 1.23.6
+go 1.27.5
 
 require (
 	connectrpc.com/connect v1.18.1

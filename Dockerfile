@@ -1,4 +1,4 @@
-FROM golang:1.23-bookworm AS build
+FROM golang:1.27-bookworm AS build
 
 WORKDIR /usr/src/ps-http-sim
 
