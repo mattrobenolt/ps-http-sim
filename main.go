@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -20,8 +21,6 @@ import (
 	"github.com/planetscale/psdb/auth"
 	psdbv1alpha1 "github.com/planetscale/psdb/types/psdb/v1alpha1"
 	"github.com/planetscale/psdb/types/psdb/v1alpha1/psdbv1alpha1connect"
-	"golang.org/x/net/http2"
-	"golang.org/x/net/http2/h2c"
 	"vitess.io/vitess/go/mysql"
 	"vitess.io/vitess/go/sqlescape"
 	"vitess.io/vitess/go/sqltypes"
@@ -58,7 +57,11 @@ var (
 	flagMySQLIdleTimeout = commandLine.Duration("mysql-idle-timeout", 10*time.Second, "MySQL connection idle timeout")
 	flagMySQLMaxRows     = commandLine.Uint("mysql-max-rows", 1000, "Max rows for a single query result set")
 	flagMySQLDbname      = commandLine.String("mysql-dbname", "mysql", "MySQL database to connect to")
-	flagMySQLListenPort  = commandLine.Uint("mysql-listen-port", 0, "Run a TCP proxy back to the underlying MySQL server")
+	flagMySQLListenPort  = commandLine.Uint(
+		"mysql-listen-port",
+		0,
+		"Run a TCP proxy back to the underlying MySQL server",
+	)
 )
 
 var errSessionInUse = errors.New("session already in use")
@@ -163,12 +166,18 @@ func dial(ctx context.Context, uname, pass, dbname string) (*mysql.Conn, error) 
 }
 
 func runTCPProxy() error {
-	l, err := net.Listen("tcp", fmt.Sprintf("%s:%d", *flagListenAddr, *flagMySQLListenPort))
+	ctx := context.Background()
+
+	var lc net.ListenConfig
+	l, err := lc.Listen(ctx, "tcp", net.JoinHostPort(
+		*flagListenAddr,
+		strconv.FormatUint(uint64(*flagMySQLListenPort), 10),
+	))
 	if err != nil {
 		return err
 	}
 
-	mysqlAddr := fmt.Sprintf("%s:%d", *flagMySQLAddr, *flagMySQLPort)
+	mysqlAddr := net.JoinHostPort(*flagMySQLAddr, strconv.FormatUint(uint64(*flagMySQLPort), 10))
 
 	go func() {
 		for {
@@ -190,7 +199,8 @@ func runTCPProxy() error {
 						log.Duration("duration", time.Since(start)),
 					)
 				}()
-				upstreamConn, err := net.Dial("tcp", mysqlAddr)
+				var d net.Dialer
+				upstreamConn, err := d.DialContext(ctx, "tcp", mysqlAddr)
 				if err != nil {
 					logger.Error("failed to connect", log.Error(err))
 					return
@@ -287,10 +297,21 @@ func main() {
 		log.String("addr", *flagListenAddr),
 		log.Uint("port", *flagListenPort),
 	)
-	panic(http.ListenAndServe(
-		fmt.Sprintf("%s:%d", *flagListenAddr, *flagListenPort),
-		h2c.NewHandler(mux, &http2.Server{}),
-	))
+	protocols := new(http.Protocols)
+	protocols.SetHTTP1(true)
+	protocols.SetUnencryptedHTTP2(true)
+	srv := &http.Server{
+		Addr: net.JoinHostPort(
+			*flagListenAddr,
+			strconv.FormatUint(uint64(*flagListenPort), 10),
+		),
+		Handler:           mux,
+		Protocols:         protocols,
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	if err := srv.ListenAndServe(); err != nil {
+		logger.Panic("failed to start HTTP server", log.Error(err))
+	}
 }
 
 type server struct{}

@@ -1,7 +1,8 @@
+// Package session builds and updates the Vitess session state for ps-http-sim.
 package session
 
 import (
-	"math/rand"
+	"crypto/rand"
 
 	gonanoid "github.com/matoous/go-nanoid/v2"
 	psdbv1alpha1 "github.com/planetscale/psdb/types/psdb/v1alpha1"
@@ -46,7 +47,7 @@ func New(dbname string) *psdbv1alpha1.Session {
 	// we're not doing anything with the signature, and it's opaque bytes
 	// to clients, so just generate a random 32 bytes
 	var signature [32]byte
-	rand.Read(signature[:])
+	_, _ = rand.Read(signature[:])
 
 	session := &psdbv1alpha1.Session{
 		Signature: signature[:],

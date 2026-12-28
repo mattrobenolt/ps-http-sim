@@ -1,3 +1,4 @@
+// Package vitess converts between Vitess and PlanetScale protobuf types.
 package vitess
 
 import (
@@ -41,6 +42,7 @@ func ResultToProto(qr *sqltypes.Result) *querypb.QueryResult {
 	return unsafeCastQueryResult(sqltypes.ResultToProto3(qr))
 }
 
+//nolint:gosec // intentional reinterpret cast between identical generated protobuf types
 func castTo[RT any, T any](a T) *RT {
 	return (*(**RT)(unsafe.Pointer(&a)))
 }
