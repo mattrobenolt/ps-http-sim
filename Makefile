@@ -25,7 +25,7 @@ $(BIN):
 GO_INSTALL := env GOBIN=$(PWD)/$(BIN) go install -ldflags "-s -w" -trimpath
 
 $(BIN)/goreleaser: Makefile | $(BIN)
-	$(GO_INSTALL) github.com/goreleaser/goreleaser/v2@v2.4.8
+	$(GO_INSTALL) github.com/goreleaser/goreleaser/v2@v2.20.7
 
 $(BIN)/$(app): main.go go.mod go.sum $(src) | $(BIN)
 	$(GO_INSTALL) $(gomod)
@@ -47,7 +47,7 @@ docker:
 	docker buildx build --target=local --rm -t $(app) .
 
 run-mysql:
-	docker run -it --rm --name $(app)-mysqld -e MYSQL_ALLOW_EMPTY_PASSWORD="true" -e MYSQL_ROOT_PASSWORD="" -p 127.0.0.1:3306:3306 mysql:8.0.38
+	docker run -it --rm --name $(app)-mysqld -e MYSQL_ALLOW_EMPTY_PASSWORD="true" -e MYSQL_ROOT_PASSWORD="" -p 127.0.0.1:3306:3306 mysql:8.0.46
 
 publish: $(BIN)/goreleaser
 	$(BIN)/goreleaser release --clean $(GORELEASERFLAGS)
