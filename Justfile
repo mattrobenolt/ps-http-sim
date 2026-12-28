@@ -6,16 +6,6 @@ bin := "bin"
 
 TEST_FLAGS := "--packages=./... --format testname"
 
-# Prefer goreleaser from the devShell; fall back to the pinned version.
-goreleaser := ```
-
-    if command -v goreleaser >/dev/null 2>&1; then
-      echo goreleaser
-    else
-      echo "go run github.com/goreleaser/goreleaser/v2@v2.20.7"
-    fi
-    ```
-
 default:
     @just --list
 
@@ -72,7 +62,7 @@ publish:
     if [[ -n "${DRYRUN:-}" ]]; then
       args+=(--snapshot)
     fi
-    {{ goreleaser }} "${args[@]}"
+    goreleaser "${args[@]}"
 
 # Format Go code
 fmt: fmt-go
