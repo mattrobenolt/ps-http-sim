@@ -4,7 +4,7 @@
 .goreleaser.yaml
 example
 Dockerfile
-Makefile
+Justfile
 bin
 README.md
 LICENSE

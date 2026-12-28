@@ -41,7 +41,7 @@ $ go install github.com/mattrobenolt/ps-http-sim@latest
 or from within this repository:
 
 ```
-$ make
+$ just build
 ```
 
 # Usage
@@ -76,13 +76,13 @@ There is an example Node configuration in the `example/` folder.
 A sample `mysqld` docker container can be run by doing:
 
 ```
-$ make run-mysql
+$ just run-mysql
 ```
 
 If you'd prefer not to run a binary directly, a docker container can be built with:
 
 ```
-$ make docker
+$ just docker
 ```
 
 I'm not good at docker, so if this is bad or any suggestions, I'm open to anything.
