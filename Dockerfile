@@ -15,7 +15,8 @@ EXPOSE 8080
 ENTRYPOINT ["/ps-http-sim", "-listen-addr=0.0.0.0"]
 
 FROM scratch AS release
-COPY ps-http-sim /
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/ps-http-sim /
 
 EXPOSE 8080
 ENTRYPOINT ["/ps-http-sim", "-listen-addr=0.0.0.0"]
